@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.poetryisle.mapper.TreeHoleMapper">
+
+    <select id="selectLatest" resultType="com.poetryisle.entity.TreeHole">
+        SELECT id, user_id, content, created_at
+        FROM tree_holes
+        ORDER BY created_at DESC, id DESC
+        LIMIT #{limit}
+    </select>
+
+    <insert id="insert" parameterType="com.poetryisle.entity.TreeHole"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO tree_holes (user_id, content, created_at) VALUES (#{userId}, #{content}, NOW())
+    </insert>
+</mapper>

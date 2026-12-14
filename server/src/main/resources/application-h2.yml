@@ -1,0 +1,30 @@
+# ============================================================
+#  h2 演示档：不依赖任何外部数据库，启动即用
+#  用途：Docker / 云托管在线演示；也可以本地不装 MySQL 直接跑
+#  - 内存库，进程启动时按 schema-h2.sql 建表，DataSeeder 自动灌入
+#    5 个演示账号 + 10 篇诗文作品 + 3 条树洞
+#  - 重启后数据回到初始状态，这是演示档的预期行为
+#  - 生产/本地开发仍用默认 profile（MySQL 8），见 application.yml
+# ============================================================
+spring:
+  datasource:
+    driver-class-name: org.h2.Driver
+    # MODE=MySQL 让 INSERT IGNORE / ON DUPLICATE KEY UPDATE / LIMIT 等写法可直接复用
+    url: jdbc:h2:mem:poetry_isle;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema-h2.sql
+      continue-on-error: false
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+    default-fetch-size: 100
+    default-statement-timeout: 30
+
+logging:
+  level:
+    com.poetryisle: info

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.poetryisle.mapper.CommentMapper">
+
+    <select id="selectByPost" resultType="com.poetryisle.vo.CommentVO">
+        SELECT c.id, c.post_id, c.user_id, c.is_agent, c.content, c.created_at,
+               CASE WHEN c.is_agent = 1 THEN '诗诗' ELSE u.nickname END AS nickname,
+               CASE WHEN c.is_agent = 1 THEN NULL ELSE u.avatar END AS avatar
+        FROM comments c
+        LEFT JOIN users u ON u.id = c.user_id
+        WHERE c.post_id = #{postId}
+        ORDER BY c.id ASC
+    </select>
+
+    <insert id="insert" parameterType="com.poetryisle.entity.Comment"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO comments (post_id, user_id, is_agent, content, created_at)
+        VALUES (#{postId}, #{userId}, #{isAgent}, #{content}, NOW())
+    </insert>
+
+    <select id="countByPost" resultType="int">
+        SELECT COUNT(1) FROM comments WHERE post_id = #{postId}
+    </select>
+</mapper>

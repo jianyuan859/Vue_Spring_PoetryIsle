@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.poetryisle.mapper.AgentStateMapper">
+
+    <select id="findByUser" resultType="com.poetryisle.entity.AgentState">
+        SELECT id, user_id, outfit, today_seconds, stat_day, total_seconds, last_heartbeat
+        FROM agent_states
+        WHERE user_id = #{userId}
+    </select>
+
+    <insert id="insert" parameterType="com.poetryisle.entity.AgentState"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO agent_states (user_id, outfit, today_seconds, stat_day, total_seconds, last_heartbeat)
+        VALUES (#{userId}, #{outfit}, #{todaySeconds}, #{statDay}, #{totalSeconds}, NOW())
+    </insert>
+
+    <update id="updateHeartbeat">
+        UPDATE agent_states
+        SET today_seconds = CASE WHEN stat_day = #{day} THEN today_seconds + #{seconds} ELSE #{seconds} END,
+            total_seconds = total_seconds + #{seconds},
+            stat_day = #{day},
+            last_heartbeat = NOW()
+        WHERE user_id = #{userId}
+    </update>
+
+    <update id="updateOutfit">
+        UPDATE agent_states SET outfit = #{outfit} WHERE user_id = #{userId}
+    </update>
+</mapper>

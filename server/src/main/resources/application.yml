@@ -1,0 +1,68 @@
+server:
+  # 云托管/容器会注入 PORT 环境变量；本地不带环境变量时仍为 8080
+  port: ${PORT:8080}
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: poetry-isle-server
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 本机开发实例（工具链脚本启动的独立 MySQL，端口 3307）
+    # 若改用自己的 MySQL80（3306），只需改这里三行
+    url: jdbc:mysql://127.0.0.1:3307/poetry_isle?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: ""
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 5000
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.poetryisle.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    default-fetch-size: 100
+    default-statement-timeout: 30
+
+# 诗诗（陪伴智能体）相关配置
+poetry:
+  jwt:
+    # 生产环境请替换为自己的随机字符串，长度至少 32 字节
+    secret: poetry-isle-jwt-secret-key-2026-poetry-isle-secret
+    # token 有效期（小时）
+    expire-hours: 72
+  agent:
+    nickname: 诗诗
+    # 心情阈值（当日在线秒数）：<10 分钟 孤单 / <60 分钟 平静 / <180 分钟 开心 / 其余 兴奋
+    mood-threshold-quiet: 600
+    mood-threshold-calm: 3600
+    mood-threshold-happy: 10800
+  ai:
+    # 是否启用大模型。false 时使用内置的规则应答（保证离线也能对话）
+    enabled: true
+    # OpenAI 兼容接口地址（智谱 BigModel，免费模型）
+    # DeepSeek: https://api.deepseek.com/v1
+    # 豆包方舟: https://ark.cn-beijing.volces.com/api/v3
+    # 通义: https://dashscope.aliyuncs.com/compatible-mode/v1
+    base-url: https://open.bigmodel.cn/api/paas/v4
+    # 不要把 key 写进仓库。启动前设置环境变量 POETRY_AI_API_KEY 即可；
+    # 未设置时 isEnabled() 为 false，自动走本地规则应答，不影响演示。
+    # PowerShell:  $env:POETRY_AI_API_KEY = "你的key"
+    api-key: ${POETRY_AI_API_KEY:}
+    # glm-4-flash 为智谱免费文本模型，稳定可用
+    # （glm-4.7-flash 同属免费，但高峰期常返回 1305 访问量过大，故默认用 4-flash）
+    model: glm-4-flash
+    timeout-seconds: 30
+    temperature: 0.8
+
+logging:
+  level:
+    com.poetryisle: info

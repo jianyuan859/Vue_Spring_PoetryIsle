@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.poetryisle.mapper.PostMapper">
+
+    <sql id="likedExpr">
+        <choose>
+            <when test="currentUserId != null">
+                CASE WHEN (SELECT COUNT(1) FROM post_likes l WHERE l.post_id = p.id AND l.user_id = #{currentUserId}) > 0 THEN 1 ELSE 0 END AS liked
+            </when>
+            <otherwise>0 AS liked</otherwise>
+        </choose>
+    </sql>
+
+    <sql id="visibility">
+        <choose>
+            <when test="currentUserId != null">
+                AND (p.is_public = 1 OR p.user_id = #{currentUserId})
+            </when>
+            <otherwise>AND p.is_public = 1</otherwise>
+        </choose>
+    </sql>
+
+    <select id="selectList" resultType="com.poetryisle.vo.PostVO">
+        SELECT p.id, p.user_id, p.type, p.title, p.content, p.image_url, p.tag, p.is_public,
+               p.like_count, p.comment_count, p.view_count, p.created_at,
+               u.nickname AS author_nickname, u.avatar AS author_avatar,
+               <include refid="likedExpr"/>
+        FROM posts p
+        JOIN users u ON u.id = p.user_id
+        WHERE 1 = 1
+        <include refid="visibility"/>
+        <if test="authorId != null">AND p.user_id = #{authorId}</if>
+        <if test="type != null and type != ''">AND p.type = #{type}</if>
+        <if test="keyword != null and keyword != ''">
+            AND (p.title LIKE CONCAT('%', #{keyword}, '%')
+              OR p.content LIKE CONCAT('%', #{keyword}, '%')
+              OR p.tag LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <choose>
+            <when test="sort == 'hot'">ORDER BY p.like_count DESC, p.id DESC</when>
+            <otherwise>ORDER BY p.created_at DESC, p.id DESC</otherwise>
+        </choose>
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countList" resultType="long">
+        SELECT COUNT(1)
+        FROM posts p
+        WHERE 1 = 1
+        <include refid="visibility"/>
+        <if test="authorId != null">AND p.user_id = #{authorId}</if>
+        <if test="type != null and type != ''">AND p.type = #{type}</if>
+        <if test="keyword != null and keyword != ''">
+            AND (p.title LIKE CONCAT('%', #{keyword}, '%')
+              OR p.content LIKE CONCAT('%', #{keyword}, '%')
+              OR p.tag LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+    </select>
+
+    <select id="selectDetail" resultType="com.poetryisle.vo.PostVO">
+        SELECT p.id, p.user_id, p.type, p.title, p.content, p.image_url, p.tag, p.is_public,
+               p.like_count, p.comment_count, p.view_count, p.created_at,
+               u.nickname AS author_nickname, u.avatar AS author_avatar,
+               <include refid="likedExpr"/>
+        FROM posts p
+        JOIN users u ON u.id = p.user_id
+        WHERE p.id = #{id}
+    </select>
+
+    <select id="selectAllPublic" resultType="com.poetryisle.vo.PostVO">
+        SELECT p.id, p.user_id, p.type, p.title, p.content, p.image_url, p.tag, p.is_public,
+               p.like_count, p.comment_count, p.view_count, p.created_at,
+               u.nickname AS author_nickname, u.avatar AS author_avatar, 0 AS liked
+        FROM posts p
+        JOIN users u ON u.id = p.user_id
+        WHERE p.is_public = 1
+        ORDER BY p.created_at DESC
+        LIMIT 2000
+    </select>
+
+    <insert id="insert" parameterType="com.poetryisle.entity.Post"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO posts (user_id, type, title, content, image_url, tag, is_public, created_at, updated_at)
+        VALUES (#{userId}, #{type}, #{title}, #{content}, #{imageUrl}, #{tag}, #{isPublic}, NOW(), NOW())
+    </insert>
+
+    <update id="update" parameterType="com.poetryisle.entity.Post">
+        UPDATE posts
+        SET type       = #{type},
+            title      = #{title},
+            content    = #{content},
+            image_url  = #{imageUrl},
+            tag        = #{tag},
+            is_public  = #{isPublic},
+            updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM posts WHERE id = #{id}
+    </delete>
+
+    <update id="incView">
+        UPDATE posts SET view_count = view_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="incLike">
+        UPDATE posts SET like_count = like_count + 1 WHERE id = #{id}
+    </update>
+
+    <update id="decLike">
+        UPDATE posts SET like_count = CASE WHEN like_count > 0 THEN like_count - 1 ELSE 0 END WHERE id = #{id}
+    </update>
+
+    <update id="incComment">
+        UPDATE posts SET comment_count = comment_count + 1 WHERE id = #{id}
+    </update>
+
+    <select id="countByUser" resultType="long">
+        SELECT COUNT(1) FROM posts WHERE user_id = #{userId} AND is_public = 1
+    </select>
+
+    <select id="sumLikesByUser" resultType="long">
+        SELECT COALESCE(SUM(like_count), 0) FROM posts WHERE user_id = #{userId}
+    </select>
+</mapper>

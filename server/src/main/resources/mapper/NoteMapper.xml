@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.poetryisle.mapper.NoteMapper">
+
+    <select id="selectByMonth" resultType="com.poetryisle.entity.HandbookNote">
+        SELECT id, user_id, note_date, content, color, updated_at
+        FROM handbook_notes
+        WHERE user_id = #{userId} AND note_date &gt;= #{start} AND note_date &lt; #{end}
+        ORDER BY note_date
+    </select>
+
+    <select id="selectByDate" resultType="com.poetryisle.entity.HandbookNote">
+        SELECT id, user_id, note_date, content, color, updated_at
+        FROM handbook_notes
+        WHERE user_id = #{userId} AND note_date = #{date}
+    </select>
+
+    <insert id="upsert" parameterType="com.poetryisle.entity.HandbookNote">
+        INSERT INTO handbook_notes (user_id, note_date, content, color, updated_at)
+        VALUES (#{userId}, #{noteDate}, #{content}, #{color}, NOW())
+        ON DUPLICATE KEY UPDATE content = VALUES(content),
+                                color = VALUES(color),
+                                updated_at = NOW()
+    </insert>
+
+    <delete id="delete">
+        DELETE FROM handbook_notes WHERE user_id = #{userId} AND note_date = #{date}
+    </delete>
+</mapper>
