@@ -1,0 +1,11 @@
+{
+  "appId": "com.poetryisle.app",
+  "appName": "诗行",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
