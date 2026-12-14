@@ -4,7 +4,8 @@
 
 **Vue 3 + Spring Boot 3 + MySQL 8 前后端分离实现**｜仓库名 `Vue_Spring_PoetryIsle`（技术栈 + 项目名）
 
-在线演示：**即将上线（Docker 单容器 + 内置 H2 演示库，打开即用，账号见下）**
+在线演示：**https://poetry-isle-364705-8-1559218405.sh.run.tcloudbase.com**
+（CloudBase 云托管，Docker 单容器 + 内置 H2 演示库，直接打开就能用，账号见下；默认域名有访问频率限制，正式使用请按第十一节接 MySQL 与自定义域名）
 安卓安装包：**[Releases · app-debug.apk](https://github.com/jianyuan859/Vue_Spring_PoetryIsle/releases)**
 
 <p align="center">
@@ -284,6 +285,15 @@ App 里没有 Vite 代理，请求必须指向完整地址：改 `web/.env.capac
 - `http://host:8080/api/**` → 后端接口
 
 端口读 `PORT` 环境变量（默认 8080），云托管 / 容器注入即可，无需改配置。
+
+线上这份部署在腾讯云 CloudBase 云托管（服务名 `poetry-isle`，环境 `vue-spring-speakmate-d9a35b5e685`）：
+
+- 代码源：**公开 Git 仓库** → `jianyuan859/Vue_Spring_PoetryIsle` → `main` 分支
+- 构建：仓库根目录 `Dockerfile`，三阶段（Node 打前端 → Maven 打后端 → JRE 运行）
+- 端口映射：访问端口 80 → 服务端口 8080
+- 配置：`SPRING_PROFILES_ACTIVE=h2`（已写进 Dockerfile 的 `ENV`），不需要挂数据库
+
+想复刻这套部署：云托管 → 新建服务 → 使用公开 Git 仓库部署 → 填仓库地址、选 `main`、服务端口填 `8080`，其余保持默认即可。
 
 ### 在线演示用 H2，完整版用 MySQL
 
