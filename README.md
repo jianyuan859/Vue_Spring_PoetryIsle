@@ -4,7 +4,7 @@
 
 **Vue 3 + Spring Boot 3 + MySQL 8 前后端分离实现**｜仓库名 `Vue_Spring_PoetryIsle`（技术栈 + 项目名）
 
-在线演示：**https://poetry-isle-demo.ap-shanghai.app.tcloudbase.com**（Docker 单容器 + 内置 H2 演示库，打开即用，账号见下）
+在线演示：**即将上线（Docker 单容器 + 内置 H2 演示库，打开即用，账号见下）**
 安卓安装包：**[Releases · app-debug.apk](https://github.com/jianyuan859/Vue_Spring_PoetryIsle/releases)**
 
 <p align="center">
