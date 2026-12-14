@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title> + 诗行 · Poetry Isle</title>
+  <!-- 外部样式 -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Google字体 -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+  <!-- Fuse.js 搜索库 -->
+  <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2/dist/fuse.min.js"></script>
+</head>
+<body>
+  <!-- ∞符号装饰 -->
+  <div class="infinity-decoration infinity-1">∞</div>
+  <div class="infinity-decoration infinity-2">∞</div>
+  <div class="infinity-decoration infinity-3">∞</div>
+  <div class="infinity-decoration infinity-4">∞</div>
+
+  <!-- 晚霞层 -->
+  <div id="sunset"></div>
+
+  <!-- 星空 -->
+  <div id="stars"></div>
+
+  <!-- 云朵 -->
+  <div class="cloud cloud-1">
+    <div></div><div></div><div></div>
+  </div>
+  <div class="cloud cloud-2">
+    <div></div><div></div><div></div>
+  </div>
+  <div class="cloud cloud-3">
+    <div></div><div></div><div></div>
+  </div>
+
+  <!-- 圆月 -->
+  <div id="moon"></div>
+
+  <!-- 主内容区域 -->
+  <div class="content-container">
+    <!-- 诗之扉页 -->
+    <div id="page-home" class="page active">
+      <div class="page-title">
+        <h1 class="romantic-title gradient-text">诗之扉页</h1>
+        <p class="muted">你爱的人，终将成为你望向世界的眼神</p>
+      </div>
+      
+      <div class="card welcome-card">
+        <h1 class="site-title">
+          <span class="intro-emoji">📜🪶</span>
+          <span class="intro-text">欢迎来到</span>
+          <span class="brand-text">∞ + 诗行</span>
+        </h1>
+        <p class="mt-10">这里是所有未能说出口的爱，找到的诗的形式；是所有无处安放的情，学会呼吸的方式</p>
+        <!-- 已删除四个标签 -->
+      </div>
+      
+      <!-- 轮播图 -->
+      <div class="card">
+        <div class="carousel" id="carousel">
+          <div class="slides-container">
+            <!-- 轮播图将由JS动态生成 -->
+          </div>
+          <div class="carousel-controls">
+          </div>
+          <div class="carousel-dots"></div>
+        </div>
+      </div>
+      
+      <!-- 三行情诗卡片轮播（首页保留） -->
+      <div class="poem-carousel-section">
+        <h3 class="romantic-title poem-title">
+          <span class="native-emoji">💫</span> 精选三行情诗
+        </h3>
+        <div class="carousel-wrapper">
+          <div class="carousel-track" id="poem-track"></div>
+          <button class="nav-btn prev small" id="poem-prev">‹</button>
+          <button class="nav-btn next small" id="poem-next">›</button>
+        </div>
+      </div>
+      
+      <!-- 精选内容区域将由JS动态生成 -->
+      <div id="home-featured" class="grid mt-30"></div>
+    </div>
+
+
+    <!-- 星空疗愈舱 -->
+    <div id="page-healing" class="page">
+      <div class="page-title">
+        <h1 class="romantic-title gradient-text">星空疗愈舱</h1>
+        <p class="muted">有些故事即使没有结局，也值得被好好写下</p>
+      </div>
+      
+      <div class="healing-grid">
+        <!-- 左侧：树洞 -->
+        <div>
+          <div class="card healing-space-card">
+            <h2>🌞 疗愈空间</h2>
+            <p class="muted">在这里，心事只是心事</p>
+            <!-- 已删除三个标签 -->
+          </div>
+          
+          <div class="card mt-20">
+            <h3>🌳 共鸣树洞</h3>
+            <p class="muted">风会带走你的低语，也会带来回声</p>
+            <textarea id="tree-input" rows="4" placeholder="写下你的心情..."></textarea>
+            <div class="text-center mt-10">
+              <button class="btn gradient-btn" id="post-tree">发布（匿名）</button>
+            </div>
+          </div>
+          
+          <div class="card mt-20">
+            <h3>🐚 最新倾诉</h3>
+            <div id="tree-list"></div>
+          </div>
+        </div>
+        
+        <!-- 右侧：诗词 -->
+        <div>
+          <!-- 诗词疗愈下移 -->
+          <div class="card mt-20">
+            <div class="poem-header">
+              <h3>📚 诗词疗愈 · 热榜</h3>
+              <div class="poem-count">共10首</div>
+            </div>
+            <div id="classic-poems" class="poem-scroll-container"></div>
+          </div>
+          
+          <div class="card mt-20">
+            <h3>🌐 在线诗语</h3>
+            <div id="online-poems"></div>
+            <div class="text-center mt-10">
+              <button class="btn gradient-btn small" id="refresh-online">刷新诗词</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 私人诗宇宙 -->
+    <div id="page-myspace" class="page">
+      <div class="page-title">
+        <h1 class="romantic-title gradient-text">私人诗宇宙</h1>
+        <p class="muted">这里，时间只属于你</p>
+      </div>
+      
+      <div class="card profile-card">
+        <div class="profile-header">
+          <img id="user-avatar" src="https://c-ssl.dtstatic.com/uploads/blog/202405/18/pGSpzdnQcBN6jNm.thumb.400_0.jpeg" alt="用户头像">
+          <div>
+            <h2 id="user-name">未登录</h2>
+            <p id="user-bio" class="muted">登录后可管理投稿</p>
+            <div class="profile-bio-edit">
+              <!-- 个性签名编辑区域 -->
+              <span class="edit-hint" id="edit-bio-hint">编写自己的个性签名</span>
+              <input type="text" id="bio-input" class="bio-input" placeholder="输入你的个性签名...">
+            </div>
+          </div>
+          <div class="profile-actions">
+            <button class="btn gradient-btn" id="login-profile">登录</button>
+            <button class="btn secondary" id="logout-profile" style="display:none">登出</button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="grid stats-grid mt-30">
+        <div class="card text-center">
+          <div class="stat-icon">📚</div>
+          <div class="stat-number" id="my-stories-count">0</div>
+          <div class="muted">我的故事</div>
+        </div>
+        <div class="card text-center">
+          <div class="stat-icon">✍️</div>
+          <div class="stat-number" id="my-poems-count">0</div>
+          <div class="muted">我的诗作</div>
+        </div>
+        <div class="card text-center">
+          <div class="stat-icon">❤️</div>
+          <div class="stat-number" id="my-likes-count">0</div>
+          <div class="muted">获得喜欢</div>
+        </div>
+      </div>
+      
+      <div class="card mt-30">
+        <div class="section-header">
+          <h3>📖 我的故事</h3>
+          <button class="btn gradient-btn small" id="add-my-story">+ 新故事</button>
+        </div>
+        <div id="my-stories-list"></div>
+      </div>
+      
+      <div class="card mt-20">
+        <div class="section-header">
+          <h3>✍️ 我的诗作</h3>
+          <button class="btn gradient-btn small" id="add-my-poem">+ 新诗作</button>
+        </div>
+        <div id="my-poems-list"></div>
+      </div>
+    </div>
+    
+    <!-- 诗名为爱页面 - 故事与诗 -->
+    <div id="page-storypoem" class="page storypoem-page">
+       <div class="page-title">
+        <h1 class="romantic-title gradient-text">诗名为爱</h1>
+        <p class="muted">用笔描绘出爱的轮廓</p>
+      </div>
+      
+      <!-- 头部区域：标题和投稿按钮 -->
+<div class="card" style="margin-bottom: 40px; height: 120px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h2>📁情话档案馆</h2>
+            <p class="muted">每份心动都被装订成册，等候共鸣的回音</p>
+          </div>
+          <button class="btn gradient-btn" id="open-storypoem-modal">✍️ 投稿创作</button>
+        </div>
+      </div>
+      
+      <!-- 3D悬停诗歌相册 -->
+      <h3 class="storypoem-section-title gradient-text">🎨 精选三行情诗</h3>
+      <p class="text-center muted" style="margin-bottom: 30px;">投票最多的前5首诗歌，点击投票支持你喜欢的作品</p>
+      <div class="poem-3d-stage" id="poem-3d-stage">
+        <!-- 3D诗歌卡片将由JS动态生成 -->
+      </div>
+      
+      <!-- 3D环形故事相册 -->
+      <h3 class="storypoem-section-title gradient-text" style="margin-top: 80px;">✨ 暖心故事环</h3>
+      <p class="text-center muted" style="margin-bottom: 30px;">点赞最多的前5个故事，自动旋转展示</p>
+      <div class="perspective-container" id="story-ring-container">
+        <div class="story-ring-track" id="story-ring-track"></div>
+      </div>
+    </div>
+
+    <!-- 手账页面 -->
+    <div id="page-handbook" class="page">
+      <div class="page-title">
+        <h1 class="romantic-title gradient-text">爱的编年史</h1>
+        <p class="muted">爱分很多种，爱爱人是爱，爱亲人也是爱，爱自己，也是爱</p>
+      </div>
+      
+      <!-- 新增与首页欢迎卡片同样式的卡片 -->
+      <div class="card welcome-card">
+        <h1 class="site-title">
+          <span class="intro-emoji">⏳</span>
+          <span class="intro-text">爱的回归线</span>
+        </h1>
+        <p class="mt-10">爱无需被定义——爱本身就是最完整的语法</p>
+      </div>
+      
+      <!-- 手账网格：左日历 + 右便签 -->
+      <div class="calendar-note-container">
+        <!-- 日历卡片 -->
+        <div class="calendar-wrapper card">
+          <div class="calendar-header">
+            <button class="calendar-nav-btn" id="prev-year">«</button>
+            <button class="calendar-nav-btn" id="prev-month">‹</button>
+            <div class="ym-display">
+              <span id="calendar-year">2025</span>
+              <span id="calendar-month">12</span>
+            </div>
+            <button class="calendar-nav-btn" id="next-month">›</button>
+            <button class="calendar-nav-btn" id="next-year">»</button>
+          </div>
+          
+          <!-- 星期行 -->
+          <div class="calendar-grid">
+            <div class="calendar-day-name">日</div>
+            <div class="calendar-day-name">一</div>
+            <div class="calendar-day-name">二</div>
+            <div class="calendar-day-name">三</div>
+            <div class="calendar-day-name">四</div>
+            <div class="calendar-day-name">五</div>
+            <div class="calendar-day-name">六</div>
+          </div>
+          
+          <!-- 日期行 -->
+          <div class="calendar-grid" id="handbook-calendar">
+            <!-- JS动态渲染日历日期 -->
+          </div>
+          
+          <!-- 日历统计区域 -->
+          <div class="calendar-stats">
+            <p class="stats-poem">"山有木兮木有枝，心悦君兮君不知"</p>
+          </div>
+        </div>
+        
+        <!-- 便签卡片 -->
+        <div class="note-wrapper card">
+          <div class="note-header">
+            <div class="note-date" id="note-current-date"></div>
+            <div class="note-color-options">
+              <div class="note-color dot-red" data-color="rgba(249, 186, 186, 0.6)"></div>
+              <div class="note-color dot-orange" data-color="rgba(249, 213, 186, 0.6)"></div>
+              <div class="note-color dot-yellow" data-color="rgba(249, 249, 186, 0.6)"></div>
+              <div class="note-color dot-green" data-color="rgba(213, 249, 186, 0.6)"></div>
+              <div class="note-color dot-cyan" data-color="rgba(186, 249, 249, 0.6)"></div>
+              <div class="note-color dot-blue" data-color="rgba(186, 213, 249, 0.6)"></div>
+              <div class="note-color dot-purple active" data-color="rgba(249, 215, 234, 0.6)"></div>
+            </div>
+          </div>
+          
+          <div class="note-content" id="note-content">
+            <!-- 已移除"写下名为爱的那些事"文字 -->
+            <textarea class="note-textarea" id="note-input" placeholder=""></textarea>
+          </div>
+          
+          <div class="note-actions">
+            <button class="save-note-btn gradient-btn" id="save-note-btn">保存便签</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 出版信息区域 -->
+    <div class="publication-info">
+      <div class="heartbeat-text">
+        愿诗意永存&nbsp;&nbsp;
+        <span class="heartbeat-symbol">∞</span>
+        &nbsp;&nbsp;爱意不朽
+      </div>
+      <div class="author-line">2025|23 刘佳英</div>
+    </div>
+  </div>
+
+  <!-- 固定导航栏 -->
+  <div class="navbar">
+    <!-- Logo + 搜索框区域 -->
+    <div class="logo-search-container">
+      <!-- Logo 区域 -->
+      <div class="logo-container" id="nav-home">
+        <div class="logo">∞+</div>
+        <div class="brand-name">诗行</div>
+        <div class="brand-sub">Poetry Isle</div>
+      </div>
+
+      <!-- 搜索框 -->
+      <div class="search-box">
+        <div class="search-icon">🔍</div>
+        <input type="text" class="search-input" id="search-input" placeholder="搜索故事 / 诗歌 / 标签" />
+        <div class="search-results-dropdown" id="search-results"></div>
+      </div>
+    </div>
+
+    <!-- 导航按钮区域（居中） -->
+    <div class="nav-buttons-center">
+      <button class="nav-btn active" data-page="home">
+        <i>🏠</i>
+        <span>首页</span>
+      </button>
+      <button class="nav-btn" data-page="storypoem">
+        <i>📚</i>
+        <span>故事与诗</span>
+      </button>
+      <button class="nav-btn" data-page="handbook">
+        <i>📖</i>
+        <span>手账</span>
+      </button>
+      <button class="nav-btn" data-page="healing">
+        <i>❤️</i>
+        <span>疗愈角</span>
+      </button>
+      <button class="nav-btn" data-page="myspace">
+        <i>👤</i>
+        <span>我的空间</span>
+      </button>
+    </div>
+
+    <!-- 右侧功能区域 -->
+    <div class="nav-right-section">
+      <!-- 登录按钮 -->
+      <button class="login-btn gradient-btn" id="nav-login">登录</button>
+      
+      <!-- 退出登录按钮 -->
+      <button class="logout-btn" id="nav-logout" style="display:none">退出登录</button>
+    </div>
+  </div>
+
+  <!-- 模态框容器 -->
+  <div id="modal-container"></div>
+  
+  <!-- 投稿弹窗（诗名为爱页面专用） -->
+  <div id="storypoem-modal">
+    <div class="modal-backdrop">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title gradient-text">发布创作</div>
+          <button class="close-modal">&times;</button>
+        </div>
+        <div class="post-type-selector">
+          <button class="post-type-btn active" data-type="poem">三行情诗</button>
+          <button class="post-type-btn" data-type="story">短篇故事</button>
+        </div>
+        <form id="storypoem-post-form">
+          <div class="form-group" id="title-group" style="display: none;">
+            <label class="form-label" for="storypoem-title">标题</label>
+            <input type="text" id="storypoem-title" class="post-input" placeholder="给你的故事起个名字">
+          </div>
+          <div class="form-group" id="image-url-group" style="display: none;">
+            <label class="form-label" for="storypoem-image">图片 URL（可选）</label>
+            <input type="text" id="storypoem-image" class="post-input" placeholder="https://example.com/image.jpg">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="storypoem-content">内容</label>
+            <textarea id="storypoem-content" class="post-textarea" placeholder="在这里写下你的创作..."></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="cancel-btn">取消</button>
+            <button type="button" id="submit-storypoem-btn" class="submit-post-btn gradient-btn">发布</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 内联JavaScript - 生成星星和∞符号 -->
+  <script>
+    // 生成星空
+    function createStars() {
+      const starsContainer = document.getElementById('stars');
+      if (!starsContainer) return;
+      
+      const starCount = 900;
+      const colors = [
+        '#ffd1dc', '#f8bbd0', '#e1bee7', '#d1c4e9',
+        '#c5cae9', '#f3e5f5', '#ffccdd', '#ffebee'
+      ];
+      
+      // 如果已经有星星了，先清除
+      starsContainer.innerHTML = '';
+      
+      for (let i = 0; i < starCount; i++) {
+        const star = document.createElement('div');
+        star.classList.add('star');
+        
+        const x = Math.random() * 100;
+        const y = Math.random() * 100;
+        const size = Math.random() * 1.8 + 0.3;
+        const duration = Math.random() * 5 + 2;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        
+        star.style.left = `${x}%`;
+        star.style.top = `${y}%`;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.backgroundColor = color;
+        star.style.setProperty('--duration', `${duration}s`);
+        
+        starsContainer.appendChild(star);
+      }
+    }
+    
+    // 更新默认头像
+    document.addEventListener('DOMContentLoaded', function() {
+      createStars();
+      
+      // 设置默认头像
+      const defaultAvatar = document.getElementById('user-avatar');
+      if (defaultAvatar && defaultAvatar.src.includes('unsplash')) {
+        defaultAvatar.src = 'https://c-ssl.dtstatic.com/uploads/blog/202405/18/pGSpzdnQcBN6jNm.thumb.400_0.jpeg';
+      }
+      
+      // 更新用户头像（如果已登录）
+      const savedUser = localStorage.getItem('poetry_isle_user');
+      if (savedUser) {
+        try {
+          const user = JSON.parse(savedUser);
+          if (user.avatar && user.avatar.includes('unsplash')) {
+            // 如果用户使用的是默认unsplash头像，更新为新默认头像
+            user.avatar = 'https://c-ssl.dtstatic.com/uploads/blog/202405/18/pGSpzdnQcBN6jNm.thumb.400_0.jpeg';
+            localStorage.setItem('poetry_isle_user', JSON.stringify(user));
+          }
+        } catch (e) {
+          console.warn('解析用户数据失败:', e);
+        }
+      }
+    });
+    
+    // 诗名为爱页面投稿弹窗函数
+    function openStoryPoemModal() {
+      document.getElementById('storypoem-modal').style.display = 'block';
+      // 默认显示三行情诗表单
+      document.querySelector('#storypoem-modal .post-type-btn[data-type="poem"]').click();
+    }
+    
+    function closeStoryPoemModal() {
+      document.getElementById('storypoem-modal').style.display = 'none';
+      document.getElementById('storypoem-title').value = '';
+      document.getElementById('storypoem-image').value = '';
+      document.getElementById('storypoem-content').value = '';
+    }
+    
+    // 初始化诗名为爱页面投稿弹窗
+    document.addEventListener('DOMContentLoaded', function() {
+      const openBtn = document.getElementById('open-storypoem-modal');
+      if (openBtn) {
+        openBtn.addEventListener('click', openStoryPoemModal);
+      }
+      
+      // 投稿类型切换
+      const typeBtns = document.querySelectorAll('#storypoem-modal .post-type-btn');
+      typeBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+          typeBtns.forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          
+          const type = this.dataset.type;
+          const titleGroup = document.getElementById('title-group');
+          const imageGroup = document.getElementById('image-url-group');
+          const contentTextarea = document.getElementById('storypoem-content');
+          
+          if (type === 'story') {
+            titleGroup.style.display = 'block';
+            imageGroup.style.display = 'block';
+            contentTextarea.placeholder = "写下你的故事...";
+          } else {
+            titleGroup.style.display = 'none';
+            imageGroup.style.display = 'none';
+            contentTextarea.placeholder = "在这里写下你的三行情诗...";
+          }
+        });
+      });
+      
+      // 关闭按钮
+      const closeBtn = document.querySelector('#storypoem-modal .close-modal');
+      const cancelBtn = document.querySelector('#storypoem-modal .cancel-btn');
+      
+      if (closeBtn) {
+        closeBtn.addEventListener('click', closeStoryPoemModal);
+      }
+      
+      if (cancelBtn) {
+        cancelBtn.addEventListener('click', closeStoryPoemModal);
+      }
+      
+      // 点击背景关闭
+      const backdrop = document.querySelector('#storypoem-modal .modal-backdrop');
+      if (backdrop) {
+        backdrop.addEventListener('click', function(e) {
+          if (e.target === this) {
+            closeStoryPoemModal();
+          }
+        });
+      }
+    });
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>

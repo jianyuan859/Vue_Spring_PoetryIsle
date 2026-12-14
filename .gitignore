@@ -1,0 +1,51 @@
+# ==================== 后端（Spring Boot）====================
+server/target/
+*.jar.original
+*.bak
+*.bak-*
+*.bak2
+# 构建时把 web/dist 拷进这里（由 build-all 脚本生成），不入库
+server/src/main/resources/static/
+
+# ==================== 前端（Vite / Vue3）====================
+web/node_modules/
+web/dist/
+web/.vite/
+web/.env.local
+
+# ==================== Android / Capacitor 构建物 ====================
+web/android/build/
+web/android/app/build/
+web/android/.gradle/
+web/android/capacitor-cordova-android-plugins/build/
+web/android/local.properties
+web/android/.idea/
+*.apk
+*.aab
+# 签名文件绝不入库
+*.keystore
+*.jks
+
+# ==================== 本地构建工具与日志 ====================
+tools/
+logs/
+*.log
+
+# ==================== 本地配置 / 密钥 ====================
+# 大模型 key 只通过环境变量 POETRY_AI_API_KEY 或本地文件提供，绝不提交到仓库
+server/src/main/resources/application-local.yml
+server/ai-key.local.txt
+*.local
+*.local.*
+!*.local.example
+
+# ==================== IDE ====================
+.idea/
+*.iml
+.vscode/
+*.swp
+
+# ==================== 操作系统 ====================
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title id="dyn-title">故事</title>
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0c041a;
+      --bg-darker: #1a052d;
+      --text-light: rgba(255, 255, 255, 0.95);
+      --text-muted: rgba(255, 255, 255, 0.7);
+      --accent-color: #a098ff;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0; min-height: 100vh;
+      background: linear-gradient(to bottom, var(--bg-deep), var(--bg-darker));
+      color: var(--text-light); font-family: 'Noto Serif SC', serif; line-height: 1.8;
+      position: relative; overflow-x: hidden;
+    }
+    #sunset {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background:
+        linear-gradient(to bottom, rgba(255, 144, 97, 0.5), transparent) 0 0/100% 50% no-repeat,
+        linear-gradient(to bottom, rgba(255, 176, 5, 0.4), transparent) 0 0/100% 60% no-repeat,
+        linear-gradient(to bottom, rgba(13, 33, 255, 0.3), rgba(255, 209, 13, 0)) 0 0/100% 70% no-repeat;
+      pointer-events: none; z-index: 0;
+    }
+    #stars { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+    .star { position: absolute; border-radius: 50%; animation: twinkle var(--duration) infinite ease-in-out; pointer-events: none; }
+    @keyframes twinkle { 0%, 100% { opacity: 0.1; } 50% { opacity: 1; } }
+    #moon { position: fixed; top: 6%; right: 5%; width: 60px; height: 60px; background-color: #fff9e6; border-radius: 50%; box-shadow: 0 0 15px 5px rgba(255, 249, 230, 0.6); z-index: 4; pointer-events: none; }
+    .cloud { position: fixed; opacity: 0.65; z-index: 3; pointer-events: none; }
+    .cloud > div { position: absolute; background: #f0f0f0; border-radius: 50%; }
+    .cloud-1 { width: 150px; height: 60px; top: 6%; left: 10%; }
+    .cloud-1 > div:nth-child(1) { top: -20px; left: 20px; width: 80px; height: 80px; }
+    .cloud-1 > div:nth-child(2) { top: -10px; left: 50px; width: 100px; height: 100px; }
+    .cloud-1 > div:nth-child(3) { top: 0px;  left: 90px; width: 80px; height: 80px; }
+    .cloud-2 { width: 120px; height: 50px; top: 6%; left: 35%; }
+    .cloud-2 > div:nth-child(1) { top: -15px; left: 15px; width: 60px; height: 60px; }
+    .cloud-2 > div:nth-child(2) { top: -10px; left: 40px; width: 80px; height: 80px; }
+    .cloud-2 > div:nth-child(3) { top: 0px;  left: 70px; width: 60px; height: 60px; }
+    .cloud-3 { width: 140px; height: 60px; top: calc(6% + 60px - 10px); right: calc(5% - 30px); }
+    .cloud-3 > div:nth-child(1) { top: -20px; left: 15px; width: 70px; height: 70px; }
+    .cloud-3 > div:nth-child(2) { top: -15px; left: 45px; width: 90px; height: 90px; }
+    .cloud-3 > div:nth-child(3) { top: -5px;  left: 85px; width: 70px; height: 70px; }
+    .content-wrapper { position: relative; z-index: 10; max-width: 800px; margin: 0 auto; padding: 60px 20px; }
+    .back-slab { position: absolute; left: -14px; top: 0; bottom: 0; width: 14px; border-radius: 0 6px 6px 0; cursor: pointer; transition: background .25s; }
+    .back-slab:hover { background: rgba(255, 255, 255, .08); }
+    .article-title { font-family: 'Ma Shan Zheng', cursive; font-size: 2.8rem; margin-bottom: 16px; text-align: left; color: var(--text-light); }
+    .meta { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; font-size: 0.95rem; color: var(--text-muted); flex-wrap: wrap; }
+    .author { font-weight: 500; }
+    .time { opacity: 0.8; }
+    .tag { background: rgba(160, 152, 255, 0.15); color: #c5bfff; padding: 4px 12px; border-radius: 20px; font-size: 0.9rem; }
+    .featured-image { width: 100%; height: auto; max-width: 800px; max-height: 600px; border-radius: 12px; margin: 24px auto 40px; object-fit: cover; display: block; }
+    .article-content { font-size: 1.15rem; line-height: 2.1; color: var(--text-light); text-align: left; margin-bottom: 40px; }
+    .article-content p { margin-bottom: 24px; text-indent: 0; }
+    .stats { display: flex; align-items: center; gap: 20px; margin: 40px 0; padding-bottom: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+    .stat-item { display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.95rem; cursor: pointer; transition: all 0.2s ease; user-select: none; }
+    .stat-item:hover { opacity: 0.9; }
+    .stat-item i { font-size: 1.1rem; }
+    .reads i { color: #a098ff; }
+    .likes i { color: #999; }
+    .likes.liked i { color: #ff6bcb; animation: heartBeat 0.4s ease; }
+    @keyframes heartBeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+    .comments-section { margin-top: 50px; }
+    .comment-form { margin-bottom: 40px; padding: 0; background: none; border: none; border-radius: 0; }
+    .comment-input { width: 100%; min-height: 100px; padding: 16px; background: rgba(20, 20, 50, 0.3); border: 1px solid rgba(100, 80, 255, 0.3); border-radius: 12px; color: var(--text-light); font-family: 'Noto Serif SC', serif; font-size: 1rem; line-height: 1.6; resize: vertical; outline: none; transition: all 0.3s ease; margin-bottom: 15px; }
+    .comment-input:focus { border-color: #a098ff; box-shadow: 0 0 0 2px rgba(160, 152, 255, 0.2); }
+    .comment-input::placeholder { color: rgba(255, 255, 255, 0.4); }
+    .comment-buttons { display: flex; gap: 10px; justify-content: flex-end; }
+    .comment-submit, .comment-cancel { width: 120px; padding: 12px 0; text-align: center; border-radius: 8px; font-size: 1rem; cursor: pointer; transition: all 0.3s ease; }
+    .comment-submit { background: linear-gradient(135deg, #ff6bcb, #8b5cf6); color: white; border: none; font-weight: 500; }
+    .comment-cancel { background: rgba(100, 80, 255, 0.1); color: var(--text-muted); border: 1px solid rgba(100, 80, 255, 0.3); }
+    .comment-submit:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255, 107, 203, 0.3); }
+    .comment-cancel:hover { background: rgba(100, 80, 255, 0.2); }
+    .comment-list { margin-top: 30px; }
+    .comment-item { padding: 20px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.08); position: relative; }
+    .comment-header { display: flex; align-items: center; margin-bottom: 12px; }
+    .comment-avatar { width: 40px; height: 40px; border-radius: 50%; background-color: #f0f0f0; background-size: cover; background-position: center; margin-right: 12px; border: 2px solid rgba(160, 152, 255, 0.3); }
+    .comment-info { flex: 1; }
+    .comment-author { font-weight: 500; color: var(--text-light); margin-bottom: 4px; }
+    .comment-time { font-size: 0.85rem; color: var(--text-muted); }
+    .comment-content { color: var(--text-light); line-height: 1.7; margin-left: 52px; margin-bottom: 10px; }
+    .comment-actions { margin-left: 52px; display: flex; align-items: center; gap: 15px; }
+    .comment-like { display: flex; align-items: center; gap: 5px; color: var(--text-muted); font-size: 0.9rem; cursor: pointer; transition: all 0.2s ease; padding: 4px 8px; border-radius: 4px; user-select: none; }
+    .comment-like:hover { background: rgba(255, 107, 203, 0.1); }
+    .comment-like.liked { color: #ff6bcb; }
+    .comment-like.liked i { animation: heartBeat 0.4s ease; }
+    .comment-like i { font-size: 1rem; }
+    .comment-reply-btn { color: var(--text-muted); font-size: 0.9rem; cursor: pointer; transition: all 0.2s ease; padding: 4px 8px; border-radius: 4px; user-select: none; }
+    .comment-reply-btn:hover { background: rgba(160, 152, 255, 0.1); }
+    .replies-section { margin-left: 52px; margin-top: 15px; }
+    .reply-toggle { color: #a098ff; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; gap: 5px; margin-bottom: 15px; user-select: none; transition: all 0.2s ease; }
+    .reply-toggle:hover { opacity: 0.8; }
+    .reply-toggle i { font-size: 0.8rem; transition: transform 0.3s ease; }
+    .reply-toggle.expanded i { transform: rotate(180deg); }
+    .reply-list { display: none; margin-bottom: 15px; }
+    .reply-list.show { display: block; }
+    .reply-item { padding: 15px 0; border-top: 1px solid rgba(255, 255, 255, 0.05); }
+    .reply-header { display: flex; align-items: center; margin-bottom: 8px; }
+    .reply-avatar { width: 32px; height: 32px; border-radius: 50%; background-color: #f0f0f0; background-size: cover; background-position: center; margin-right: 10px; border: 2px solid rgba(160, 152, 255, 0.2); }
+    .reply-info { flex: 1; }
+    .reply-author { font-weight: 500; color: var(--text-light); font-size: 0.95rem; margin-bottom: 2px; }
+    .reply-time { font-size: 0.8rem; color: var(--text-muted); }
+    .reply-content { color: var(--text-muted); line-height: 1.6; font-size: 0.95rem; margin-left: 42px; }
+    .reply-form { margin-top: 15px; margin-bottom: 10px; display: none; }
+    .reply-form.show { display: block; }
+    .reply-input { width: 100%; min-height: 60px; padding: 12px; background: rgba(20, 20, 50, 0.3); border: 1px solid rgba(100, 80, 255, 0.3); border-radius: 8px; color: var(--text-light); font-family: 'Noto Serif SC', serif; font-size: 0.95rem; line-height: 1.5; resize: vertical; outline: none; transition: all 0.3s ease; margin-bottom: 10px; }
+    .reply-input:focus { border-color: #a098ff; box-shadow: 0 0 0 2px rgba(160, 152, 255, 0.2); }
+    .reply-buttons { display: flex; gap: 10px; justify-content: flex-end; }
+    .reply-submit { padding: 8px 16px; background: linear-gradient(135deg, #ff6bcb, #8b5cf6); color: white; border: none; border-radius: 6px; font-size: 0.9rem; font-weight: 500; cursor: pointer; transition: all 0.3s ease; }
+    .reply-cancel { padding: 8px 16px; background: rgba(100, 80, 255, 0.1); color: var(--text-muted); border: 1px solid rgba(100, 80, 255, 0.3); border-radius: 6px; font-size: 0.9rem; cursor: pointer; transition: all 0.3s ease; }
+    .reply-submit:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255, 107, 203, 0.3); }
+    .reply-cancel:hover { background: rgba(100, 80, 255, 0.2); }
+    @media (max-width: 768px) {
+      .article-title { font-size: 2.2rem; }
+      .featured-image { height: 480px; }
+      .article-content { font-size: 1.05rem; }
+      .meta { flex-wrap: wrap; }
+      #moon { width: 50px; height: 50px; top: 8%; right: 8%; }
+      .content-wrapper { max-width: 90%; }
+      .comment-content, .comment-actions, .replies-section { margin-left: 0; }
+      .comment-submit, .comment-cancel { width: 100px; }
+    }
+    @media (max-width: 480px) {
+      .article-title { font-size: 1.9rem; }
+      .featured-image { height: 400px; }
+      .article-content { font-size: 1rem; line-height: 1.95; }
+      .meta { gap: 10px; }
+      .content-wrapper { max-width: 95%; }
+      .stats { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .comment-submit, .comment-cancel { width: 80px; }
+    }
+    .alert-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+    .alert-overlay.show { opacity: 1; visibility: visible; }
+    .alert-box { background: linear-gradient(135deg, #1a052d, #0c041a); border-radius: 16px; padding: 30px; max-width: 400px; width: 90%; border: 1px solid rgba(160, 152, 255, 0.3); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); transform: translateY(-20px); transition: transform 0.3s ease; }
+    .alert-overlay.show .alert-box { transform: translateY(0); }
+    .alert-title { font-size: 1.3rem; color: var(--text-light); margin-bottom: 15px; font-weight: 500; }
+    .alert-message { color: var(--text-muted); line-height: 1.6; margin-bottom: 20px; }
+    .alert-ok { padding: 10px 20px; background: linear-gradient(135deg, #ff6bcb, #8b5cf6); color: white; border: none; border-radius: 8px; font-size: 0.95rem; cursor: pointer; float: right; transition: all 0.3s ease; }
+    .alert-ok:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255, 107, 203, 0.3); }
+  </style>
+</head>
+
+<body>
+  <!-- 背景层 -->
+  <div id="sunset"></div>
+  <div id="stars"></div>
+  <div id="moon"></div>
+  <div class="cloud cloud-1"><div></div><div></div><div></div></div>
+  <div class="cloud cloud-2"><div></div><div></div><div></div></div>
+  <div class="cloud cloud-3"><div></div><div></div><div></div></div>
+
+  <div class="content-wrapper">
+    <div class="back-slab" onclick="history.back()"></div>
+
+    <h1 class="article-title">故事</h1>
+    <div class="meta">
+      <span class="author">by —</span>
+      <span class="time"> · —</span>
+    </div>
+
+    <!-- 动态封面图 -->
+    <img class="featured-image" style="display:none;" alt="封面" />
+
+    <div class="article-content">
+      <p class="muted">加载中…</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat-item reads"><i>👁</i><span id="readCount">0</span><span> 次阅读</span></div>
+      <div class="stat-item likes" id="articleLikeBtn"><i>🤍</i><span id="articleLikeCount">0</span><span> 个喜欢</span></div>
+    </div>
+
+    <div class="comments-section">
+      <div class="comment-form">
+        <textarea class="comment-input" id="newCommentInput" placeholder="写下你的评论..." rows="4"></textarea>
+        <div class="comment-buttons">
+          <button class="comment-cancel" id="cancelCommentBtn">取消</button>
+          <button class="comment-submit" id="submitCommentBtn">发表评论</button>
+        </div>
+      </div>
+      <div class="comment-list" id="commentList"></div>
+    </div>
+  </div>
+
+  <!-- 统一登录提示 -->
+  <div class="alert-overlay" id="alertOverlay">
+    <div class="alert-box">
+      <h3 class="alert-title">提示</h3>
+      <p class="alert-message" id="alertMessage">请先登录</p>
+      <button class="alert-ok" id="alertOk">确定</button>
+    </div>
+  </div>
+
+<script>
+/* ========== 工具 ========== */
+const getPoetryUser = () => {
+  try { return JSON.parse(localStorage.getItem('poetry_isle_user') || 'null'); } catch { return null; }
+};
+const needLogin = (msg = '请先登录') => {
+  if (!getPoetryUser()) { showAlert(msg); return true; }
+  return false;
+};
+const showAlert = (msg) => {
+  document.getElementById('alertMessage').textContent = msg;
+  document.getElementById('alertOverlay').classList.add('show');
+};
+const hideAlert = () => document.getElementById('alertOverlay').classList.remove('show');
+document.getElementById('alertOk').onclick = hideAlert;
+document.getElementById('alertOverlay').onclick = (e) => { if (e.target === e.currentTarget) hideAlert(); };
+
+/* ========== 动态文章加载 ========== */
+(function () {
+  const params = new URLSearchParams(location.search);
+  const id = Number(params.get('id'));
+  if (!id) return show404('未提供文章 ID');
+
+  let stories = [];
+  try {
+    const raw = localStorage.getItem('poetry_isle_stories');
+    if (raw) stories = JSON.parse(raw);
+  } catch (e) { return show404('本地数据损坏'); }
+  const story = stories.find(s => s.id === id);
+  if (!story) return show404('该故事不存在或已被删除');
+
+  // 回填页面
+  document.title = story.title;
+  document.querySelector('.article-title').textContent = story.title;
+  document.querySelector('.author').textContent = `by ${story.author}`;
+  document.querySelector('.time').textContent = `· ${formatTime(story.publishTime || story.time)}`;
+  const tagWrap = document.querySelector('.meta');
+  tagWrap.querySelectorAll('.tag').forEach(t => t.remove());
+  const tags = Array.isArray(story.tag) ? story.tag : [story.tag];
+  tags.forEach(t => {
+    const span = document.createElement('span');
+    span.className = 'tag';
+    span.textContent = `#${t}`;
+    tagWrap.appendChild(span);
+  });
+
+  const contentBox = document.querySelector('.article-content');
+  contentBox.innerHTML = story.content
+    .split('\n')
+    .map(p => `<p>${escapeHTML(p)}</p>`)
+    .join('');
+
+  if (story.image) {
+    const img = document.createElement('img');
+    img.src = story.image;
+    img.alt = story.title;
+    img.className = 'featured-image';
+    img.style.display = 'block';
+    contentBox.parentNode.insertBefore(img, contentBox);
+  }
+
+  document.getElementById('readCount').textContent = story.reads || 0;
+  document.getElementById('articleLikeCount').textContent = story.likes || 0;
+
+  // 全局供点赞/评论使用
+  window.currentStory = story;
+
+  // 阅读数 +1
+  story.reads = (story.reads || 0) + 1;
+  localStorage.setItem('poetry_isle_stories', JSON.stringify(stories));
+})();
+
+function show404(msg) {
+  document.title = '故事走丢了';
+  document.querySelector('.article-title').textContent = '故事走丢了';
+  document.querySelector('.article-content').innerHTML = `<p class="muted">${msg}</p>`;
+  document.querySelector('.stats').style.display = 'none';
+  document.querySelector('.comments-section').style.display = 'none';
+}
+
+function formatTime(ts) {
+  const d = new Date(ts);
+  const now = Date.now();
+  const sec = Math.floor((now - ts) / 1000);
+  if (sec < 60) return '刚刚';
+  if (sec < 3600) return `${Math.floor(sec / 60)} 分钟前`;
+  if (sec < 86400) return `${Math.floor(sec / 3600)} 小时前`;
+  return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`;
+}
+
+function escapeHTML(str) {
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+
+/* ========== 点赞 / 评论 ========== */
+class LikeSystem {
+  constructor() {
+    // 只读点赞/评论数据，不再重刷整个列表
+    this.loadData();
+    this.bindEvents();
+  }
+  loadData() {
+    // 文章点赞
+    const a = JSON.parse(localStorage.getItem('articleData') || 'null');
+    this.articleLikes = a?.likes || 0;
+    this.articleLiked = a?.liked || false;
+    // 评论
+    const c = JSON.parse(localStorage.getItem('commentsData') || 'null');
+    this.commentsData = c || [
+      { id: 1, author: '云舒', time: '3天前', timeValue: 3, likes: 28, liked: false, avatar: 'https://ts1.tc.mm.bing.net/th/id/OIP-C.Ey7Wq55_JzEdh0DVLmWEcgHaHa?cb=ucfimg2&ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3', content: '读到最后一句，心被轻轻触碰了一下。那种无需言语的遇见，最是美好。', replies: [ { id: 101, author: '嘻嘻', time: '2天前', avatar: 'https://c-ssl.dtstatic.com/uploads/blog/202107/09/20210709001558_26468.thumb.400_0.jpeg', content: '同感，那种心动的感觉仿佛就在昨天' }, { id: 102, author: '番茄炒ong菜', time: '1天前', avatar: 'https://gd-hbimg.huaban.com/ea079a8cfd0c36fbcbcb692959315c7be74241e11b7f9-3X5nbB_fw236', content: '最美的遇见往往都是安静的' } ] },
+      { id: 2, author: '夏末未央', time: '4天前', timeValue: 4, likes: 35, liked: false, avatar: 'https://www.keaitupian.cn/cjpic/frombd/0/253/3655621348/1444233956.jpg', content: '"侧脸浸在斜斜的阳光里"这一句的画面感太强了，仿佛能看见阳光穿过教室的尘埃，落在她的侧脸上。', replies: [ { id: 201, author: '逾期糖', time: '3天前', avatar: 'https://tse4-mm.cn.bing.net/th/id/OIP-C.H9x1BxITI75Tc3IMOKJekwAAAA?o=7&cb=ucfimg2&rm=3&ucfimg=1&pid=ImgDetMain&o=7&rm=3', content: '是啊，阳光、尘埃、侧脸，画面太美了' } ] },
+      { id: 3, author: '风吹麦浪', time: '5天前', timeValue: 5, likes: 42, liked: false, avatar: 'https://tse1-mm.cn.bing.net/th/id/OIP-C.XjLiLaHITABy41W12FlZcgAAAA?o=7&cb=ucfimg2&rm=3&ucfimg=1&rs=1&pid=ImgDetMain&o=7&rm=3', content: '暴雨那一段的描写太有感觉了！雨雾晕成半透明的轮廓，让人想起自己学生时代那些朦胧的心事。', replies: [ { id: 301, author: '許Xu', time: '4天前', avatar: 'https://c-ssl.dtstatic.com/uploads/blog/202301/11/20230111141039_8dcde.thumb.400_0.jpg', content: '暴雨中的屋檐，刻着夏天的墙，真的太有意境了' }, { id: 302, author: '青梅酿酒^^', time: '3天前', avatar: 'https://tse3-mm.cn.bing.net/th/id/OIP-C.y6rdSCGpxbfeb8Rd1CpSuwAAAA?w=193&h=193&c=7&r=0&o=5&cb=ucfimg2&dpr=1.5&pid=1.7&ucfimg=1', content: '青春就像那场暴雨，热烈而短暂' }, { id: 303, author: '十米高', time: '2天前', avatar: 'https://tse2-mm.cn.bing.net/th/id/OIP-C.nKetvjjSggVKwC55M-AzUwAAAA?w=180&h=180&c=7&r=0&o=5&cb=ucfimg2&dpr=1.5&pid=1.7&ucfimg=1', content: '那些没有说出口的话，都藏在雨里了' } ] },
+      { id: 4, author: '墨染时光', time: '5天前', timeValue: 5, likes: 35, liked: false, avatar: 'https://www.keaitupian.cn/cjpic/frombd/0/253/2895582074/825350967.jpg', content: '蝉蜕、蒲公英绒毛、雨雾中的刻痕...每一个细节都藏着未说出口的情感。这就是青春最美的样子吧。', replies: [] }
+    ];
+    this.renderComments();
+  }
+  saveData() {
+    localStorage.setItem('articleData', JSON.stringify({ likes: this.articleLikes, liked: this.articleLiked }));
+    localStorage.setItem('commentsData', JSON.stringify(this.commentsData));
+  }
+  sortComments() {
+    return this.commentsData.sort((a, b) => b.likes - a.likes || a.timeValue - b.timeValue);
+  }
+  renderComments() {
+    const list = document.getElementById('commentList');
+    list.innerHTML = '';
+    this.sortComments().forEach(c => {
+      const div = document.createElement('div'); div.className = 'comment-item';
+      div.innerHTML = `
+        <div class="comment-header">
+          <div class="comment-avatar" style="background-image:url('${c.avatar}')"></div>
+          <div class="comment-info">
+            <div class="comment-author">${c.author}</div><div class="comment-time">${c.time}</div>
+          </div>
+        </div>
+        <div class="comment-content">${c.content}</div>
+        <div class="comment-actions">
+          <div class="comment-like ${c.liked ? 'liked' : ''}" data-id="${c.id}"><i>${c.liked ? '❤' : '🤍'}</i><span>${c.likes}</span></div>
+          <div class="comment-reply-btn" data-id="${c.id}">回复</div>
+        </div>
+        <div class="replies-section">
+          ${c.replies.length ? `<div class="reply-toggle" data-id="${c.id}"><span>${c.replies.length} 条回复</span><i>▼</i></div>` : ''}
+          <div class="reply-list" id="replyList-${c.id}" style="display:none;">${c.replies.map(r => `
+            <div class="reply-item">
+              <div class="reply-header">
+                <div class="reply-avatar" style="background-image:url('${r.avatar}')"></div>
+                <div class="reply-info"><div class="reply-author">${r.author}</div><div class="reply-time">${r.time}</div></div>
+              </div>
+              <div class="reply-content">${r.content}</div>
+            </div>`).join('')}</div>
+          <div class="reply-form" id="replyForm-${c.id}" style="display:none;">
+            <textarea class="reply-input" placeholder="写下你的回复..." rows="2"></textarea>
+            <div class="reply-buttons"><button class="reply-cancel" data-id="${c.id}">取消</button><button class="reply-submit" data-id="${c.id}">发表回复</button></div>
+          </div>
+        </div>`;
+      list.appendChild(div);
+    });
+  }
+  bindEvents() {
+    // 文章点赞
+    document.getElementById('articleLikeBtn').onclick = () => {
+      if (needLogin('登录后才可以为文章点赞')) return;
+      this.articleLiked = !this.articleLiked;
+      this.articleLikes += this.articleLiked ? 1 : -1;
+      this.articleLikes = Math.max(0, this.articleLikes);
+      const btn = document.getElementById('articleLikeBtn');
+      btn.querySelector('i').textContent = this.articleLiked ? '❤' : '🤍';
+      btn.classList.toggle('liked', this.articleLiked);
+      this.saveData();
+    };
+    // 评论取消
+    document.getElementById('cancelCommentBtn').onclick = () => {
+      document.getElementById('newCommentInput').value = '';
+    };
+    // 发表评论
+    document.getElementById('submitCommentBtn').onclick = () => {
+      if (needLogin('登录后才可以发表评论')) return;
+      const v = document.getElementById('newCommentInput').value.trim();
+      if (!v) return;
+      const u = getPoetryUser();
+      const id = this.commentsData.length ? Math.max(...this.commentsData.map(c => c.id)) + 1 : 1;
+      this.commentsData.unshift({ id, author: u.name, time: '刚刚', timeValue: 0, content: v, avatar: u.avatar, likes: 0, liked: false, replies: [] });
+      document.getElementById('newCommentInput').value = '';
+      this.saveData(); this.renderComments();
+    };
+    // 事件委托
+    const list = document.getElementById('commentList');
+    list.addEventListener('click', e => {
+      const like = e.target.closest('.comment-like');
+      if (like) { if (needLogin('登录后才可以为评论点赞')) return; const c = this.commentsData.find(v => v.id === +like.dataset.id); if (c) { c.liked = !c.liked; c.likes += c.liked ? 1 : -1; c.likes = Math.max(0, c.likes); this.saveData(); this.renderComments(); } }
+      const rBtn = e.target.closest('.comment-reply-btn');
+      if (rBtn) { document.querySelectorAll('.reply-form').forEach(f => f.style.display = 'none'); const f = document.getElementById(`replyForm-${rBtn.dataset.id}`); f.style.display = 'block'; f.querySelector('.reply-input').focus(); }
+      const canc = e.target.closest('.reply-cancel');
+      if (canc) { const f = document.getElementById(`replyForm-${canc.dataset.id}`); f.style.display = 'none'; f.querySelector('.reply-input').value = ''; }
+      const sub = e.target.closest('.reply-submit');
+      if (sub) { if (needLogin('登录后才可以发表回复')) return; const id = +sub.dataset.id; const f = document.getElementById(`replyForm-${id}`); const v = f.querySelector('.reply-input').value.trim(); if (!v) return; const u = getPoetryUser(); const c = this.commentsData.find(v => v.id === id); const rid = c.replies.length ? Math.max(...c.replies.map(r => r.id)) + 1 : id * 100 + 1; c.replies.unshift({ id: rid, author: u.name, time: '刚刚', content: v, avatar: u.avatar }); f.querySelector('.reply-input').value = ''; f.style.display = 'none'; this.saveData(); this.renderComments(); }
+      const togg = e.target.closest('.reply-toggle');
+      if (togg) { const id = +togg.dataset.id; const list = document.getElementById(`replyList-${id}`); const expand = togg.classList.contains('expanded'); list.style.display = expand ? 'none' : 'block'; togg.classList.toggle('expanded'); }
+    });
+    // 回车发送
+    document.getElementById('newCommentInput').addEventListener('keydown', e => { if (e.ctrlKey && e.key === 'Enter') document.getElementById('submitCommentBtn').click(); });
+  }
+}
+
+/* ========== 星空生成 ========== */
+const starsContainer = document.getElementById('stars');
+const colors = ['#ffd1dc', '#f8bbd0', '#e1bee7', '#d1c4e9', '#c5cae9'];
+for (let i = 0; i < 150; i++) {
+  const star = document.createElement('div'); star.className = 'star';
+  const x = Math.random() * 100, y = Math.random() * 100, size = Math.random() * 1.8 + 0.3, duration = Math.random() * 5 + 2, color = colors[Math.floor(Math.random() * colors.length)];
+  star.style.cssText = `left:${x}%;top:${y}%;width:${size}px;height:${size}px;background-color:${color};--duration:${duration}s`;
+  starsContainer.appendChild(star);
+}
+
+/* ========== 启动 ========== */
+const likeSystem = new LikeSystem();
+</script>
+
+</body>
+</html>
