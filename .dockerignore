@@ -1,0 +1,24 @@
+.git
+.gitignore
+.github
+.vscode
+.idea
+
+# 源码与构建物都重新生成，避免把本地模式的东西塞进镜像
+web/node_modules
+web/dist
+server/target
+tools
+logs
+*.log
+*.bak
+*.bak-*
+
+# Android 原生工程不参与 Web 部署
+web/android
+
+# 密钥
+server/src/main/resources/application-local.yml
+server/ai-key.local.txt
+*.local
+*.local.*
