@@ -6,6 +6,8 @@
 
 在线演示：**https://poetry-isle-364705-8-1559218405.sh.run.tcloudbase.com**
 （CloudBase 云托管，Docker 单容器 + 内置 H2 演示库，直接打开就能用，账号见下；默认域名有访问频率限制，正式使用请按第十一节接 MySQL 与自定义域名）
+
+<img src="docs/assets/05-online.png" width="300" alt="线上首页实况" />
 安卓安装包：**[Releases · app-debug.apk](https://github.com/jianyuan859/Vue_Spring_PoetryIsle/releases)**
 
 <p align="center">
